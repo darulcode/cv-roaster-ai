@@ -26,10 +26,11 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const parsed = analysisRequestSchema.safeParse({ ...body, cvText: cleanCvText(body.cvText ?? "") });
+    const cvText = typeof body.cvText === "string" ? cleanCvText(body.cvText) : "";
+    const parsed = analysisRequestSchema.safeParse({ ...body, cvText });
     if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: "Input belum valid. Pastikan CV minimal 300 karakter dan target role terisi.", issues: parsed.error.flatten() },
+        { success: false, message: "Isi CV belum cukup untuk dianalisis. Pastikan teks CV minimal 300 karakter.", issues: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -37,8 +38,6 @@ export async function POST(request: Request) {
     const sanitizedCv = sanitizeCvText(parsed.data.cvText);
     const key = analysisCacheKey([
       sanitizedCv,
-      parsed.data.targetRole,
-      parsed.data.experienceLevel,
       parsed.data.roastLevel,
       parsed.data.language,
     ]);
@@ -63,6 +62,8 @@ export async function POST(request: Request) {
     setCachedAnalysis(key, response);
     return NextResponse.json({ success: true, data: response, remaining: rate.remaining });
   } catch (error) {
+    const details = error instanceof Error ? `${error.name}: ${error.message}` : "Unknown analysis error";
+    console.error("[cv-analyze] Analysis failed", details);
     const message = error instanceof Error && error.message.includes("API key")
       ? "Semua AI key sedang tidak tersedia. Coba lagi beberapa saat."
       : "AI sedang penuh atau hasilnya tidak valid. Coba lagi beberapa saat.";

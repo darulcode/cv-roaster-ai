@@ -143,6 +143,13 @@ export function ResultsDashboard({ result, onReset }: { result: AnalysisResult; 
         <span className="result-source">{result.meta?.source === "gemini" ? "Gemini analysis" : result.meta?.source === "cache" ? "Cached analysis" : "Demo analysis"}</span>
       </div>
 
+      <div className="profile-strip">
+        <div className="profile-intro"><Sparkles size={19} /><span><small>AI READS YOU AS</small><strong>Profil diinferensikan dari CV</strong></span></div>
+        <div className="profile-value"><small>ROLE TERKUAT</small><strong>{result.inferred_profile.role}</strong></div>
+        <div className="profile-value"><small>EXPERIENCE LEVEL</small><strong>{result.inferred_profile.experience_level}</strong></div>
+        <div className="profile-confidence"><span>{result.inferred_profile.confidence}% confidence</span><p>{result.inferred_profile.rationale}</p></div>
+      </div>
+
       <div className="verdict-hero">
         <div className="verdict-index">01</div>
         <div>

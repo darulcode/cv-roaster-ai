@@ -5,6 +5,7 @@ import { Flame, ScanLine } from "lucide-react";
 
 const phrases = [
   "Recruiter sedang menghela napas...",
+  "Membaca role dan level pengalamanmu...",
   "ATS sedang mencari keyword yang hilang...",
   "Mendeteksi kalimat yang cuma terlihat sibuk...",
   "Mencari achievement yang belum kelihatan...",

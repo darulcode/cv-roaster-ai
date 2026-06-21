@@ -2,13 +2,17 @@ import { z } from "zod";
 
 export const analysisRequestSchema = z.object({
   cvText: z.string().min(300).max(20_000),
-  targetRole: z.string().trim().min(2).max(100),
-  experienceLevel: z.enum(["fresh-graduate", "junior", "mid", "senior"]),
   roastLevel: z.enum(["soft", "honest", "brutal"]),
   language: z.enum(["id", "en"]).default("id"),
 });
 
 export const analysisResultSchema = z.object({
+  inferred_profile: z.object({
+    role: z.string().min(2).max(100),
+    experience_level: z.string().min(2).max(50),
+    confidence: z.number().int().min(0).max(100),
+    rationale: z.string().min(10).max(500),
+  }),
   roast_title: z.string().min(3),
   roast_summary: z.string().min(10),
   ats_score: z.number().int().min(0).max(100),

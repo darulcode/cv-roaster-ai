@@ -2,6 +2,8 @@
 
 Web app untuk membedah CV dengan feedback yang lucu, tajam, dan tetap actionable. Dibangun dengan Next.js, TypeScript, Gemini, React Hook Form, Zod, Framer Motion, dan html2canvas.
 
+Flow pengguna sengaja dibuat singkat: upload atau paste CV, pilih level kepedasan, lalu AI menginferensikan role dan experience level langsung dari bukti di CV sebelum melakukan scoring dan roasting.
+
 ## Menjalankan lokal
 
 ```powershell
@@ -23,6 +25,7 @@ GEMINI_MODEL=gemini-2.5-flash
 ## Fitur MVP
 
 - Upload dan parsing PDF, DOCX, TXT, plus input manual
+- Auto-detect role dan experience level dari isi CV
 - Validasi ukuran dan panjang CV
 - Masking email, nomor telepon, alamat, NIK, dan personal URL
 - Gemini JSON analysis dengan schema validation

@@ -15,7 +15,6 @@ import {
   ScanLine,
   ShieldCheck,
   Sparkles,
-  Target,
   Upload,
   X,
   Zap,
@@ -23,11 +22,9 @@ import {
 import { Brand } from "@/components/brand";
 import { LoadingRoast } from "@/components/loading-roast";
 import { ResultsDashboard } from "@/components/results-dashboard";
-import type { AnalysisResult, ExperienceLevel, RoastLevel } from "@/types/analysis";
+import type { AnalysisResult, RoastLevel } from "@/types/analysis";
 
 const formSchema = z.object({
-  targetRole: z.string().trim().min(2, "Target role wajib diisi agar roasting lebih akurat."),
-  experienceLevel: z.enum(["fresh-graduate", "junior", "mid", "senior"]),
   roastLevel: z.enum(["soft", "honest", "brutal"]),
   manualText: z.string(),
 });
@@ -62,8 +59,6 @@ Troubleshooting, Microsoft Office, Windows, Networking, React, Node.js, MySQL, C
 EDUCATION
 S1 Sistem Informasi, Universitas Teknologi Nusantara, 2021-2025.`;
 
-const roleSuggestions = ["IT Support", "Backend Developer", "Data Analyst", "UI/UX Designer"];
-
 export function CvRoasterApp() {
   const [inputMode, setInputMode] = useState<"file" | "manual">("file");
   const [file, setFile] = useState<File | null>(null);
@@ -72,10 +67,8 @@ export function CvRoasterApp() {
   const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<FormValues>({
+  const { register, handleSubmit, setValue, control } = useForm<FormValues>({
     defaultValues: {
-      targetRole: "",
-      experienceLevel: "fresh-graduate",
       roastLevel: "honest",
       manualText: "",
     },
@@ -83,7 +76,6 @@ export function CvRoasterApp() {
 
   const roastLevel = useWatch({ control, name: "roastLevel" }) as RoastLevel;
   const manualText = useWatch({ control, name: "manualText" });
-  const targetRole = useWatch({ control, name: "targetRole" });
 
   function scrollToLab() {
     document.getElementById("roast-lab")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -106,8 +98,6 @@ export function CvRoasterApp() {
   function loadDemo() {
     setInputMode("manual");
     setValue("manualText", demoCv);
-    setValue("targetRole", "IT Support");
-    setValue("experienceLevel", "junior");
     setValue("roastLevel", "honest");
     setFile(null);
     setError("");
@@ -148,8 +138,6 @@ export function CvRoasterApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cvText,
-          targetRole: values.targetRole,
-          experienceLevel: values.experienceLevel as ExperienceLevel,
           roastLevel: values.roastLevel as RoastLevel,
           language: "id",
         }),
@@ -220,7 +208,7 @@ export function CvRoasterApp() {
         <div className="process-heading"><h2>Tiga langkah.<br /><em>Tanpa basa-basi.</em></h2><p>Dari dokumen mentah menjadi feedback yang bisa langsung kamu pakai sebelum melamar.</p></div>
         <div className="process-grid">
           <article><span className="process-index">01</span><Upload /><h3>Drop CV</h3><p>PDF, DOCX, TXT, atau paste manual. Maksimal 5 MB.</p></article>
-          <article><span className="process-index">02</span><ScanLine /><h3>Kami bedah</h3><p>ATS, recruiter impression, relevansi, keyword, dan impact.</p></article>
+          <article><span className="process-index">02</span><ScanLine /><h3>AI membaca</h3><p>Role, level pengalaman, ATS, relevansi, keyword, dan impact diinferensikan otomatis.</p></article>
           <article><span className="process-index">03</span><Sparkles /><h3>Kamu upgrade</h3><p>Dapatkan roast, prioritas fix, summary baru, dan share card.</p></article>
         </div>
       </section>
@@ -229,8 +217,8 @@ export function CvRoasterApp() {
         <div className="lab-intro">
           <div className="section-kicker"><span>02</span> THE ROAST LAB</div>
           <h2>Taruh CV-mu<br />di atas panggangan.</h2>
-          <p>Data sensitif dimasking sebelum analisis. Kami mengkritik dokumennya, bukan manusianya.</p>
-          <div className="lab-note"><Flame fill="currentColor" /><span><strong>Pro tip</strong> Semakin spesifik target role, semakin relevan hasil bedahnya.</span></div>
+          <p>Cukup upload CV dan pilih level roast. AI membaca profil, pengalaman, serta arah role dari isi dokumen.</p>
+          <div className="lab-note"><Flame fill="currentColor" /><span><strong>Zero setup</strong> Tidak perlu menentukan target role atau senioritas sendiri.</span></div>
         </div>
 
         <div className="lab-card">
@@ -260,19 +248,12 @@ export function CvRoasterApp() {
               <button type="button" className="demo-fill" onClick={loadDemo}><Sparkles size={15} /> Isi CV contoh untuk mencoba</button>
               <div className="form-divider" />
 
-              <label className="form-field">
-                <span className="field-label"><Target size={15} /> Target role <b>WAJIB</b></span>
-                <input {...register("targetRole")} placeholder="Contoh: Backend Developer" />
-                {errors.targetRole && <small className="field-error">{errors.targetRole.message}</small>}
-              </label>
-              <div className="suggestion-row"><span>Cepat pilih:</span>{roleSuggestions.map((role) => <button type="button" key={role} className={targetRole === role ? "active" : ""} onClick={() => setValue("targetRole", role)}>{role}</button>)}</div>
-
-              <div className="two-fields">
-                <label className="form-field"><span className="field-label">Experience level</span><select {...register("experienceLevel")}><option value="fresh-graduate">Fresh Graduate</option><option value="junior">Junior</option><option value="mid">Mid Level</option><option value="senior">Senior</option></select></label>
-                <div className="form-field"><span className="field-label">Bahasa hasil</span><div className="static-select"><span>ID</span> Bahasa Indonesia</div></div>
+              <div className="auto-detect-note">
+                <div><Sparkles size={18} /></div>
+                <span><strong>AI auto-detect</strong> Role dan experience level akan dibaca langsung dari pengalaman, project, dan skill di CV.</span>
               </div>
 
-              <div className="roast-field">
+              <div className="roast-field simplified">
                 <span className="field-label"><Flame size={15} /> Level kepedasan</span>
                 <div className="roast-options">
                   {([

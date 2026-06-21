@@ -2,7 +2,24 @@ import type { AnalysisResult } from "@/types/analysis";
 import type { ParsedAnalysisRequest } from "@/lib/validators/analysis-schema";
 
 export function createDemoAnalysis(input: ParsedAnalysisRequest): AnalysisResult {
-  const role = input.targetRole;
+  const lowerCv = input.cvText.toLowerCase();
+  const roleSignals = [
+    { role: "IT Support", keywords: ["it support", "troubleshooting", "network", "hardware", "windows", "printer", "ticketing"] },
+    { role: "Data Analyst", keywords: ["data analyst", "power bi", "tableau", "data visualization", "sql", "excel"] },
+    { role: "Frontend Developer", keywords: ["frontend", "react", "next.js", "typescript", "css", "user interface"] },
+    { role: "Backend Developer", keywords: ["backend", "node.js", "express", "api", "database", "postgresql"] },
+    { role: "UI/UX Designer", keywords: ["ui/ux", "figma", "wireframe", "prototype", "user research", "design system"] },
+  ].map((candidate) => ({
+    role: candidate.role,
+    score: candidate.keywords.filter((keyword) => lowerCv.includes(keyword)).length,
+  })).sort((a, b) => b.score - a.score);
+  const strongestRole = roleSignals[0];
+  const role = strongestRole.score > 0 ? strongestRole.role : "General Professional";
+  const experienceLevel = /manager|lead|head of|kepala/i.test(input.cvText)
+    ? "Senior"
+    : /fresh graduate|intern|magang/i.test(input.cvText)
+      ? "Junior"
+      : "Mid Level";
   const intensity = input.roastLevel === "brutal"
     ? "CV ini belum menjual kompetensi, baru mengabsen kegiatan."
     : input.roastLevel === "soft"
@@ -10,6 +27,12 @@ export function createDemoAnalysis(input: ParsedAnalysisRequest): AnalysisResult
       : "CV ini terlalu sibuk menceritakan tugas dan terlalu pelit menunjukkan hasil.";
 
   return {
+    inferred_profile: {
+      role,
+      experience_level: experienceLevel,
+      confidence: role === "General Professional" ? 52 : Math.min(90, 62 + strongestRole.score * 5),
+      rationale: `Pengalaman, project, dan skill yang paling dominan mengarah ke ${role}; level dinilai dari scope tanggung jawab yang tertulis.`,
+    },
     roast_title: "Pengalamannya Ada, Dampaknya Masih Main Petak Umpet",
     roast_summary: `${intensity} Recruiter perlu melihat relevansi, skala, dan hasil dalam beberapa detik, sedangkan bullet point saat ini masih terdengar generik. Fokuskan setiap pengalaman pada masalah yang diselesaikan dan perubahan yang dihasilkan.`,
     ats_score: 64,

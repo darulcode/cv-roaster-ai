@@ -1,7 +1,5 @@
 export type RoastLevel = "soft" | "honest" | "brutal";
 
-export type ExperienceLevel = "fresh-graduate" | "junior" | "mid" | "senior";
-
 export interface WeakSentence {
   original: string;
   problem: string;
@@ -9,6 +7,12 @@ export interface WeakSentence {
 }
 
 export interface AnalysisResult {
+  inferred_profile: {
+    role: string;
+    experience_level: string;
+    confidence: number;
+    rationale: string;
+  };
   roast_title: string;
   roast_summary: string;
   ats_score: number;
@@ -36,8 +40,6 @@ export interface AnalysisResult {
 
 export interface AnalysisRequest {
   cvText: string;
-  targetRole: string;
-  experienceLevel: ExperienceLevel;
   roastLevel: RoastLevel;
   language: "id" | "en";
 }
